@@ -2,6 +2,7 @@
 #include "../cpu/idt.h"
 #include "../drivers/pic.h"
 #include "../drivers/pit.h"
+#include "../drivers/keyboard.h"
 
 #define VGA_ADDRESS 0xB8000
 #define WHITE_ON_BLACK 0x0F
@@ -53,24 +54,28 @@ void kernel_main(void) {
     idt_init();
     pic_remap();
     pit_init(100);
-    pic_unmask(0);
+    keyboard_init();
 
     print("GDT + IDT + PIC ready\n");
-    print("PIT running at 100Hz\n");
+    print("PIT 100Hz, keyboard enabled\n");
+    print("Type something:\n");
 
     __asm__ volatile ("sti");
 
-    uint32_t last = 0;
     for (;;) {
-        uint32_t t = pit_ticks();
-        if (t != last) {
-            last = t;
-            if (t % 100 == 0) {
-                print("tick ");
-                print_uint(t);
-                putchar('\n');
+        char c = keyboard_getchar();
+
+        if (c == '\n') {
+            putchar('\n');
+        } else if (c == '\b') {
+            if (cursor > 0) {
+                cursor--;
+                volatile char *vga = (volatile char*)VGA_ADDRESS;
+                vga[cursor * 2] = ' ';
+                vga[cursor * 2 + 1] = WHITE_ON_BLACK;
             }
+        } else {
+            putchar(c);
         }
-        __asm__ volatile ("hlt");
     }
 }
