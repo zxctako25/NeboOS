@@ -1,4 +1,3 @@
-; src/boot.asm
 section .multiboot
 align 4
     dd 0x1BADB002
