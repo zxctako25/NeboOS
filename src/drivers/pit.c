@@ -24,6 +24,7 @@ void pit_init(uint32_t hz) {
     outb(PIT_DATA, (uint8_t)(div & 0xFF));
     outb(PIT_DATA, (uint8_t)((div >> 8) & 0xFF));
     isr_register(32, pit_callback);
+    pic_unmask(0);   // без этого таймер не работает, и hlt в цикле спит вечно
 }
 
 uint32_t pit_ticks(void) {

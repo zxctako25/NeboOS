@@ -34,9 +34,17 @@ void pic_remap(void) {
 }
 
 void pic_unmask(uint8_t irq) {
-    uint16_t port = (irq < 8) ? PIC1_DATA : PIC2_DATA;
-    uint8_t bit = (uint8_t)(1 << (irq & 7));
-    outb(port, inb(port) & ~bit);
+    uint16_t port;
+    uint8_t value;
+
+    if (irq < 8) {
+        port = PIC1_DATA;
+    } else {
+        port = PIC2_DATA;
+        irq -= 8;
+    }
+    value = inb(port) & ~(1 << irq);
+    outb(port, value);
 }
 
 void pic_eoi(uint8_t irq) {

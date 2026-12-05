@@ -3,7 +3,7 @@ AS = nasm
 LD = ld
 BUILD = build
 
-CFLAGS = -m32 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin -Wall -Wextra
+CFLAGS = -m32 -O0 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin -Wall -Wextra
 LDFLAGS = -m elf_i386 -T linker.ld
 
 C_SRCS = $(shell find src -name '*.c')
@@ -24,10 +24,21 @@ $(BUILD)/%.o: src/%.asm
 $(BUILD)/myos.bin: $(OBJ) linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJ)
 
-run: $(BUILD)/myos.bin
-	qemu-system-i386 -kernel $(BUILD)/myos.bin
+iso: $(BUILD)/myos.bin
+	mkdir -p $(BUILD)/isodir/boot/grub
+	cp $(BUILD)/myos.bin $(BUILD)/isodir/boot/myos.bin
+	echo 'set timeout=0' > $(BUILD)/isodir/boot/grub/grub.cfg
+	echo 'set default=0' >> $(BUILD)/isodir/boot/grub/grub.cfg
+	echo 'menuentry "NeboOS" {' >> $(BUILD)/isodir/boot/grub/grub.cfg
+	echo '  multiboot /boot/myos.bin' >> $(BUILD)/isodir/boot/grub/grub.cfg
+	echo '  boot' >> $(BUILD)/isodir/boot/grub/grub.cfg
+	echo '}' >> $(BUILD)/isodir/boot/grub/grub.cfg
+	grub-mkrescue -o $(BUILD)/myos.iso $(BUILD)/isodir 2>/dev/null
+
+run: iso
+	qemu-system-i386 -machine pc -cdrom $(BUILD)/myos.iso -display sdl
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all run clean
+.PHONY: all run iso clean

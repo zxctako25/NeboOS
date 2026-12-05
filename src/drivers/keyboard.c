@@ -28,7 +28,7 @@ static void keyboard_callback(struct regs *r) {
     (void)r;
 
     uint8_t status = inb(KBD_STATUS);
-    if (!(status & 0x01)) {
+    if (!(status & 0x01) || (status & 0x20)) {   // нет данных или это данные мыши
         pic_eoi(1);
         return;
     }
@@ -69,3 +69,4 @@ char keyboard_getchar(void) {
     tail = (tail + 1) % BUF_SIZE;
     return c;
 }
+

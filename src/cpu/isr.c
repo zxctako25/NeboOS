@@ -13,6 +13,11 @@ void isr_handler(struct regs *r) {
         return;
     }
 
-    extern void panic(const char *);
-    panic("unhandled interrupt");
+    if (r->int_no >= 32) {
+        return;
+    }
+
+    // Временно отключаем панику для отладки
+    // extern void panic(const char *);
+    // panic("unhandled interrupt");
 }

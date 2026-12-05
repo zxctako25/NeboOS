@@ -1,7 +1,7 @@
 #include "kheap.h"
 
 extern uint32_t end;
-#define HEAP_SIZE (1024 * 1024 * 2)
+#define HEAP_SIZE (1024 * 1024 * 16)
 
 typedef struct block_header {
     uint32_t size;
