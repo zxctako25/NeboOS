@@ -9,8 +9,7 @@ LDFLAGS = -m elf_i386 -T linker.ld
 C_SRCS = $(shell find src -name '*.c')
 ASM_SRCS = $(shell find src -name '*.asm')
 
-OBJ = $(patsubst src/%.c,$(BUILD)/%.o,$(C_SRCS)) \
-      $(patsubst src/%.asm,$(BUILD)/%.o,$(ASM_SRCS))
+OBJ = $(patsubst src/%.c,$(BUILD)/%.o,$(C_SRCS)) $(patsubst src/%.asm,$(BUILD)/%.o,$(ASM_SRCS))
 
 all: $(BUILD)/myos.bin
 
