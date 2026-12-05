@@ -2,6 +2,7 @@
 #include "../drivers/vga.h"
 #include "../drivers/keyboard.h"
 #include "../drivers/pit.h"
+#include "../mm/kheap.h"
 
 #define MAX_CMD_LEN 128
 
@@ -52,12 +53,51 @@ static void cmd_help(void) {
     vga_print("  clear   - clear the screen\n");
     vga_print("  ticks   - show PIT ticks\n");
     vga_print("  echo    - print arguments\n");
+    vga_print("  memtest - test kmalloc/kfree\n");
     vga_print("  reboot  - reboot the system\n");
 }
 
 static void cmd_echo(const char *args) {
     vga_print(args);
     vga_putchar('\n');
+}
+
+static void cmd_memtest(void) {
+    vga_print("Testing kmalloc...\n");
+
+    char *a = (char*)kmalloc(128);
+    char *b = (char*)kmalloc(256);
+
+    if (!a || !b) {
+        vga_print("Failed to allocate memory!\n");
+        return;
+    }
+
+    vga_print("Allocated 128 bytes at: ");
+    vga_print_uint((uint32_t)a);
+    vga_putchar('\n');
+
+    vga_print("Allocated 256 bytes at: ");
+    vga_print_uint((uint32_t)b);
+    vga_putchar('\n');
+
+    a[0] = 'O'; a[1] = 'S'; a[2] = '\0';
+    vga_print("Wrote to first block: ");
+    vga_print(a);
+    vga_putchar('\n');
+
+    kfree(a);
+    vga_print("Freed first block.\n");
+
+    char *c = (char*)kmalloc(64);
+    vga_print("Allocated 64 bytes at: ");
+    vga_print_uint((uint32_t)c);
+    vga_putchar('\n');
+    vga_print("(Should equal the first address if merge worked)\n");
+
+    kfree(b);
+    kfree(c);
+    vga_print("Done.\n");
 }
 
 static void cmd_reboot(void) {
@@ -98,6 +138,8 @@ void shell_run(void) {
             vga_putchar('\n');
         } else if (strncmp(cmd, "echo ", 5) == 0) {
             cmd_echo(cmd + 5);
+        } else if (strcmp(cmd, "memtest") == 0) {
+            cmd_memtest();
         } else if (strcmp(cmd, "reboot") == 0) {
             cmd_reboot();
         } else {
