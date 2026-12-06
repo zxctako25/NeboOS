@@ -45,8 +45,7 @@ static int clock_h = 0, clock_m = 0;
 
 static int slen(const char *s) {
     int n = 0;
-    while (s[n])
-        n++;
+    while (s[n]) n++;
     return n;
 }
 
@@ -55,8 +54,7 @@ static int in_rect(int px, int py, int x, int y, int w, int h) {
 }
 
 static void txt(const char *s, int x, int y, uint32_t col) {
-    if (!vbe_rect_visible(x, y, slen(s) * 8, 8))
-        return;
+    if (!vbe_rect_visible(x, y, slen(s) * 8, 8)) return;
     gfx_draw_string(s, x, y, col);
 }
 
@@ -71,28 +69,19 @@ static void txt_shadow(const char *s, int x, int y, uint32_t col) {
 
 static void dirty_add(int x, int y, int w, int h) {
     int x1 = x + w, y1 = y + h;
-    if (x < 0)
-        x = 0;
-    if (y < 0)
-        y = 0;
-    if (x1 > sw)
-        x1 = sw;
-    if (y1 > sh)
-        y1 = sh;
-    if (x1 <= x || y1 <= y)
-        return;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x1 > sw) x1 = sw;
+    if (y1 > sh) y1 = sh;
+    if (x1 <= x || y1 <= y) return;
 
     if (!dirty) {
         dx0 = x; dy0 = y; dx1 = x1; dy1 = y1; dirty = 1;
     } else {
-        if (x < dx0)
-            dx0 = x;
-        if (y < dy0)
-            dy0 = y;
-        if (x1 > dx1)
-            dx1 = x1;
-        if (y1 > dy1)
-            dy1 = y1;
+        if (x < dx0) dx0 = x;
+        if (y < dy0) dy0 = y;
+        if (x1 > dx1) dx1 = x1;
+        if (y1 > dy1) dy1 = y1;
     }
 }
 
@@ -130,12 +119,9 @@ static uint32_t last_poll = 0, sec_tsc = 0, blink_origin = 0;
 static int last_sec = -1;
 
 static void time_poll(uint32_t now) {
-    if (now - last_poll < cps / 50)
-        return;
-
+    if (now - last_poll < cps / 50) return;
     last_poll = now;
-    if (cmos(0x0A) & 0x80)
-        return;
+    if (cmos(0x0A) & 0x80) return;
 
     uint8_t s = cmos(0x00), m = cmos(0x02), h = cmos(0x04), b = cmos(0x0B);
     if (!(b & 0x04)) {
@@ -143,13 +129,12 @@ static void time_poll(uint32_t now) {
         m = (uint8_t)((m & 0x0F) + (m >> 4) * 10);
         h = (uint8_t)((h & 0x0F) + (h >> 4) * 10);
     }
-
     h = (uint8_t)((h + TZ_OFFSET) % 24);
+
     if (s != last_sec) {
         if (last_sec >= 0 && s == (last_sec + 1) % 60) {
             uint32_t d = now - sec_tsc;
-            if (d > 100000000u)
-                cps = d;
+            if (d > 100000000u) cps = d;
         }
         sec_tsc = now;
         last_sec = s;
@@ -170,25 +155,12 @@ static int close_btn_hit(int i, int px, int py) {
     return dx * dx + dy * dy <= 8 * 8;
 }
 
-static int icon_x(void) {
-    return 24;
-}
+static int icon_x(void) { return 24; }
+static int icon_y(int i) { return 28 + i * 100; }
 
-static int icon_y(int i) {
-    return 28 + i * 100;
-}
-
-static int menu_x(void) {
-    return 8;
-}
-
-static int menu_y(void) {
-    return sh - TASK_H - 8 - MENU_H;
-}
-
-static int menu_item_y(int i) {
-    return menu_y() + 60 + i * 36 + (i >= 2 ? 8 : 0);
-}
+static int menu_x(void) { return 8; }
+static int menu_y(void) { return sh - TASK_H - 8 - MENU_H; }
+static int menu_item_y(int i) { return menu_y() + 60 + i * 36 + (i >= 2 ? 8 : 0); }
 
 static void hover_rect(int id, int *x, int *y, int *w, int *h) {
     *x = *y = *w = *h = 0;
@@ -232,25 +204,19 @@ static int compute_hover(void) {
 
 static void update_hover(void) {
     int nh = compute_hover();
-    if (nh == hover)
-        return;
-
+    if (nh == hover) return;
     int x, y, w, h;
     hover_rect(hover, &x, &y, &w, &h);
-    if (w)
-        dirty_add(x, y, w, h);
+    if (w) dirty_add(x, y, w, h);
     hover_rect(nh, &x, &y, &w, &h);
-    if (w)
-        dirty_add(x, y, w, h);
+    if (w) dirty_add(x, y, w, h);
     hover = nh;
 }
 
 static int tri(int x, int period, int amp) {
     int t = x % period;
-    if (t < 0)
-        t += period;
-    if (t > period / 2)
-        t = period - t;
+    if (t < 0) t += period;
+    if (t > period / 2) t = period - t;
     return t * amp / (period / 2);
 }
 
@@ -445,7 +411,11 @@ static void menu_action(int i) {
     menu_open = 0;
     dirty_menu();
     if (i == 0) wm_open(W_FILES);
-    else if (i == 1) wm_open(W_TERM);
+    else if (i == 1) {
+        shell_init();
+        wm_open(W_TERM);
+        dirty_win(W_TERM);
+    }
     else if (i == 2) sys_reboot();
     else sys_poweroff();
 }
@@ -502,7 +472,13 @@ static void on_press(void) {
 
     for (int i = 0; i < 3; i++) {
         if (in_rect(mx, my, icon_x() - 8, icon_y(i) - 8, 72, 92)) {
-            wm_open(i == 2 ? W_TERM : W_FILES);
+            if (i == 2) {
+                shell_init();
+                wm_open(W_TERM);
+                dirty_win(W_TERM);
+            } else {
+                wm_open(W_FILES);
+            }
             return;
         }
     }
@@ -528,7 +504,6 @@ void desktop_init(void) {
     sh = vbe_get_height();
 
     wm_init(sw, sh);
-    shell_init();
 
     menu_open = 0;
     drag_win = -1;

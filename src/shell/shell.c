@@ -4,12 +4,12 @@
 #include "../drivers/keyboard.h"
 #include "cmds/cmds.h"
 
-#define COLS 66
+#define COLS      66
 #define MAX_LINES 200
 #define INPUT_MAX 120
-#define HIST_MAX 16
-#define LH 16
-#define CW 8
+#define HIST_MAX  16
+#define LH        16
+#define CW        8
 
 #define VERSION "0.1"
 
@@ -39,10 +39,8 @@ static int want_close = 0;
 
 static int slen(const char *s) {
     int n = 0;
-    while (s[n])
-        n++;
+    while (s[n]) n++;
     return n;
-
 }
 
 static int seq(const char *a, const char *b) {
@@ -52,18 +50,14 @@ static int seq(const char *a, const char *b) {
 
 static int sstarts(const char *s, const char *prefix) {
     while (*prefix) {
-        if (*s++ != *prefix++)
-            return 0;
+        if (*s++ != *prefix++) return 0;
     }
     return 1;
 }
 
 static void scopy(char *d, const char *s, int max) {
     int i = 0;
-    while (s[i] && i < max - 1) {
-        d[i] = s[i];
-        i++;
-    }
+    while (s[i] && i < max - 1) { d[i] = s[i]; i++; }
     d[i] = 0;
 }
 
@@ -88,13 +82,17 @@ static void line_end(void) {
 }
 
 void say(const char *s, uint8_t col) {
-    for (; *s; s++) {
+    while (*s) {
         if (*s == '\n') {
             line_end();
-        } else if (plen < COLS) {
-            pend[plen] = *s;
-            pcol[plen] = col;
-            plen++;
+            s++;
+        } else {
+            if (plen < COLS) {
+                pend[plen] = *s;
+                pcol[plen] = col;
+                plen++;
+            }
+            s++;
         }
     }
 }
@@ -108,11 +106,14 @@ static void echo_command_line(void) {
 }
 
 void shell_init(void) {
-    nl = 0; plen = 0;
-    in_len = in_pos = 0; input[0] = 0;
+    nl = 0;
+    plen = 0;
+    in_len = in_pos = 0;
+    input[0] = 0;
     hist_n = hist_pos = 0;
     scopy(cwd, "~", sizeof(cwd));
     want_close = 0;
+
     say("NeboOS " VERSION " (i386) terminal\n", C_CYAN);
     say("Type 'help' for a list of commands.\n", C_GRAY);
     say("\n", C_FG);
@@ -160,7 +161,6 @@ static void history_add(const char *s) {
         hist_pos = hist_n;
         return;
     }
-
     if (hist_n == HIST_MAX) {
         for (int i = 1; i < HIST_MAX; i++)
             scopy(hist[i - 1], hist[i], INPUT_MAX + 1);
@@ -172,24 +172,18 @@ static void history_add(const char *s) {
 
 static void add_wrapped(const char *s, uint8_t col) {
     int n = slen(s);
-    if (plen + n + 2 > COLS && plen > 0)
-        line_end();
+    if (plen + n + 2 > COLS && plen > 0) line_end();
     line_add(s, col);
     line_add("  ", C_FG);
 }
 
 static void complete(void) {
-    if (in_pos != in_len)
-        return;
-    for (int i = 0; i < in_len; i++) if (input[i] == ' ')
-        return;
+    if (in_pos != in_len) return;
+    for (int i = 0; i < in_len; i++) if (input[i] == ' ') return;
 
     int matches = 0, last = -1;
     for (int i = 0; i < cmd_count; i++) {
-        if (sstarts(cmd_names[i], input)) {
-            matches++;
-            last = i;
-        }
+        if (sstarts(cmd_names[i], input)) { matches++; last = i; }
     }
     if (matches == 1) {
         set_input(cmd_names[last]);
@@ -204,8 +198,7 @@ static void complete(void) {
             if (sstarts(cmd_names[i], input))
                 add_wrapped(cmd_names[i], C_CYAN);
         }
-        if (plen > 0)
-            line_end();
+        if (plen > 0) line_end();
     }
 }
 
@@ -214,9 +207,7 @@ void shell_handle_key(char c) {
         echo_command_line();
         char work[INPUT_MAX + 1];
         scopy(work, input, INPUT_MAX + 1);
-        if (in_len > 0)
-            history_add(input);
-
+        if (in_len > 0) history_add(input);
         in_len = in_pos = 0;
         input[0] = 0;
         hist_pos = hist_n;
@@ -224,30 +215,25 @@ void shell_handle_key(char c) {
         if (plen > 0) line_end();
     } else if (c == '\b') {
         if (in_pos > 0) {
-            for (int i = in_pos - 1; i < in_len; i++)
-                input[i] = input[i + 1];
+            for (int i = in_pos - 1; i < in_len; i++) input[i] = input[i + 1];
             in_pos--; in_len--;
         }
     } else if (c == KEY_DEL) {
         if (in_pos < in_len) {
-            for (int i = in_pos; i < in_len; i++)
-                input[i] = input[i + 1];
+            for (int i = in_pos; i < in_len; i++) input[i] = input[i + 1];
             in_len--;
         }
     } else if (c == KEY_LEFT) {
-        if (in_pos > 0)
-            in_pos--;
+        if (in_pos > 0) in_pos--;
     } else if (c == KEY_RIGHT) {
-        if (in_pos < in_len)
-            in_pos++;
+        if (in_pos < in_len) in_pos++;
     } else if (c == KEY_HOME || c == 0x01) {
         in_pos = 0;
     } else if (c == KEY_END || c == 0x05) {
         in_pos = in_len;
     } else if (c == KEY_UP) {
         if (hist_pos > 0) {
-            if (hist_pos == hist_n)
-                scopy(saved_input, input, INPUT_MAX + 1);
+            if (hist_pos == hist_n) scopy(saved_input, input, INPUT_MAX + 1);
             hist_pos--;
             set_input(hist[hist_pos]);
         }
@@ -272,8 +258,7 @@ void shell_handle_key(char c) {
         input[0] = 0;
     } else if (c >= 32 && c < 127) {
         if (in_len < INPUT_MAX) {
-            for (int i = in_len; i >= in_pos; i--)
-                input[i + 1] = input[i];
+            for (int i = in_len; i >= in_pos; i--) input[i + 1] = input[i];
             input[in_pos++] = c;
             in_len++;
         }
@@ -281,8 +266,7 @@ void shell_handle_key(char c) {
 }
 
 static void txt(const char *s, int x, int y, uint32_t col) {
-    if (!vbe_rect_visible(x, y, slen(s) * CW, 8))
-        return;
+    if (!vbe_rect_visible(x, y, slen(s) * CW, 8)) return;
     gfx_draw_string(s, x, y, col);
 }
 
@@ -291,10 +275,7 @@ static void draw_runs(int px, int py, const char *t, const uint8_t *c, int n) {
     char buf[COLS + 2];
     while (i < n) {
         int j = i;
-        while (j < n && c[j] == c[i]) {
-            buf[j - i] = t[j];
-            j++;
-        }
+        while (j < n && c[j] == c[i]) { buf[j - i] = t[j]; j++; }
         buf[j - i] = 0;
         txt(buf, px + i * CW, py, palette[c[i]]);
         i = j;
@@ -321,9 +302,11 @@ void shell_input_rect(int x, int y, int w, int h, int *rx, int *ry, int *rw, int
 }
 
 void shell_draw(int x, int y, int w, int h, int focused, int blink) {
-    (void)w;
     (void)focused;
     (void)blink;
+
+    vbe_fill_rect(x, y, w, h, 0x14161F);
+
     int rows = visible_rows(h);
     int total = nl + 1;
     int first = total > rows ? total - rows : 0;
@@ -332,8 +315,7 @@ void shell_draw(int x, int y, int w, int h, int focused, int blink) {
     for (int r = 0; r < rows; r++) {
         int idx = first + r;
         int py = y + 8 + r * LH;
-        if (idx > nl)
-            break;
+        if (idx > nl) break;
 
         if (idx < nl) {
             int k = idx % MAX_LINES;
@@ -345,23 +327,15 @@ void shell_draw(int x, int y, int w, int h, int focused, int blink) {
         uint8_t cl[COLS];
         int n = 0;
         const char *p;
+
         p = "nebo@neboos:";
-        while (*p && n < COLS) {
-            t[n] = *p++;
-            cl[n++] = C_GREEN;
-        }
+        while (*p && n < COLS) { t[n] = *p++; cl[n++] = C_GREEN; }
 
         p = cwd;
-        while (*p && n < COLS) {
-            t[n] = *p++;
-            cl[n++] = C_BLUE;
-        }
+        while (*p && n < COLS) { t[n] = *p++; cl[n++] = C_BLUE; }
 
         p = "$ ";
-        while (*p && n < COLS) {
-            t[n] = *p++;
-            cl[n++] = C_FG;
-        }
+        while (*p && n < COLS) { t[n] = *p++; cl[n++] = C_FG; }
 
         for (int i = 0; i < in_len && n < COLS; i++) {
             t[n] = input[i];

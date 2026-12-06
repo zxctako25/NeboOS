@@ -7,6 +7,7 @@
 #include "../drivers/vga.h"
 #include "../drivers/vbe.h"
 #include "../mm/kheap.h"
+#include "../boot/splash/splash.h"
 
 void desktop_init(void);
 void desktop_run(void);
@@ -32,6 +33,8 @@ void kernel_main(uint32_t mb_info) {
     mouse_init();
 
     __asm__ volatile ("sti");
+
+    splash_run();
 
     desktop_init();
     desktop_run();
