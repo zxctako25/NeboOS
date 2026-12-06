@@ -62,7 +62,7 @@ static uint8_t mouse_read(void) {
 static void process_byte(uint8_t data) {
     if (cycle == 0 && !(data & 0x08)) {
         dbg_drop++;
-        return;   // рассинхрон, ждём первый байт пакета
+        return;
     }
 
     packet[cycle++] = data;
@@ -79,7 +79,7 @@ static void process_byte(uint8_t data) {
 
     if (flags & 0xC0) {
         dbg_ovf++;
-        return;   // переполнение
+        return;
     }
 
     int dx = packet[1];
@@ -116,13 +116,13 @@ void mouse_init(void) {
     }
 
     wait_write();
-    outb(PS2_CMD, 0xA8);                 // включить второй порт
+    outb(PS2_CMD, 0xA8);
 
     wait_write();
     outb(PS2_CMD, 0x20);
     uint8_t status = mouse_read();
-    status &= ~0x02;                     // IRQ12 выключен, работаем опросом
-    status &= ~0x20;                     // clock мыши включён
+    status &= ~0x02;
+    status &= ~0x20;
     wait_write();
     outb(PS2_CMD, 0x60);
     wait_write();
@@ -142,7 +142,7 @@ void mouse_poll(void) {
             break;
         }
         if (!(st & 0x20)) {
-            break;                       // байт клавиатуры, не трогаем
+            break;
         }
         uint8_t d = inb(PS2_DATA);
         dbg_count++;

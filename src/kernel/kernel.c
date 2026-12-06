@@ -72,6 +72,10 @@ void kernel_main(uint32_t mb_info) {
     int win_w = 600;
     int win_h = 400;
 
+    int is_dragging = 0;
+    int drag_offset_x = 0;
+    int drag_offset_y = 0;
+
     uint32_t frame = 0;
 
     while (1) {
@@ -80,6 +84,27 @@ void kernel_main(uint32_t mb_info) {
 
         int mx = mouse_get_x();
         int my = mouse_get_y();
+        int click = mouse_get_left_click();
+
+        if (click) {
+            if (!is_dragging) {
+                if (mx >= win_x && mx <= win_x + win_w && my >= win_y && my <= win_y + 30) {
+                    is_dragging = 1;
+                    drag_offset_x = mx - win_x;
+                    drag_offset_y = my - win_y;
+                }
+            } else {
+                win_x = mx - drag_offset_x;
+                win_y = my - drag_offset_y;
+
+                if (win_x < 0) win_x = 0;
+                if (win_y < 0) win_y = 0;
+                if (win_x + win_w > sw) win_x = sw - win_w;
+                if (win_y + win_h > sh) win_y = sh - win_h;
+            }
+        } else {
+            is_dragging = 0;
+        }
 
         vbe_clear(0x008080);
 
@@ -89,7 +114,7 @@ void kernel_main(uint32_t mb_info) {
 
         gfx_draw_string("NeboOS Window System", win_x + 10, win_y + 10, 0xFFFFFF);
         gfx_draw_string("Hello, World! This is a real framebuffer.", win_x + 20, win_y + 50, 0x000000);
-        gfx_draw_string("Move the mouse!", win_x + 20, win_y + 70, 0x000000);
+        gfx_draw_string("Try dragging this window by its title bar!", win_x + 20, win_y + 70, 0x000000);
         gfx_draw_string("[X]", win_x + win_w - 30, win_y + 10, 0xFFFFFF);
 
         vbe_fill_rect(0, sh - 48, sw, 48, 0x404040);
