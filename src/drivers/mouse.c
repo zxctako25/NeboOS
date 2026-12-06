@@ -151,7 +151,18 @@ void mouse_poll(void) {
     }
 }
 
-int mouse_get_x(void) { return mouse_x; }
-int mouse_get_y(void) { return mouse_y; }
-int mouse_get_left_click(void) { return left_btn; }
-int mouse_get_right_click(void) { return right_btn; }
+int mouse_get_x(void) {
+    return mouse_x;
+}
+
+int mouse_get_y(void) {
+    return mouse_y;
+}
+
+int mouse_get_left_click(void) {
+    return left_btn;
+}
+
+int mouse_get_right_click(void) {
+    return right_btn;
+}

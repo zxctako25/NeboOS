@@ -3,14 +3,11 @@ align 4
     dd 0x1BADB002
     dd 0x04
     dd -(0x1BADB002 + 0x04)
+    dd 0, 0, 0, 0, 0
     dd 0
-    dd 0
-    dd 0
-    dd 0
-    dd 0
-    dd 0
-    dd 0
-    dd 0
+    dd 1024
+    dd 768
+    dd 32
 
 section .text
 global _start

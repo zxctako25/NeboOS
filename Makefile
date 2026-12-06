@@ -3,7 +3,7 @@ AS = nasm
 LD = ld
 BUILD = build
 
-CFLAGS = -m32 -O0 -ffreestanding -fno-pic -fno-stack-protector -fno-builtin -Wall -Wextra
+CFLAGS = -m32 -O2 -ffreestanding -fno-pic -fno-pie -fno-stack-protector -fno-builtin -fno-tree-loop-distribute-patterns -mno-sse -mno-sse2 -mno-mmx -Wall -Wextra
 LDFLAGS = -m elf_i386 -T linker.ld
 
 C_SRCS = $(shell find src -name '*.c')
@@ -36,7 +36,7 @@ iso: $(BUILD)/myos.bin
 	grub-mkrescue -o $(BUILD)/myos.iso $(BUILD)/isodir 2>/dev/null
 
 run: iso
-	qemu-system-i386 -machine pc -cdrom $(BUILD)/myos.iso -display sdl
+	qemu-system-i386 -machine pc -cdrom $(BUILD)/myos.iso -display sdl -vga std
 
 clean:
 	rm -rf $(BUILD)

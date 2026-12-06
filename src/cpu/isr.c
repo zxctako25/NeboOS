@@ -17,7 +17,6 @@ void isr_handler(struct regs *r) {
         return;
     }
 
-    // Временно отключаем панику для отладки
     // extern void panic(const char *);
     // panic("unhandled interrupt");
 }

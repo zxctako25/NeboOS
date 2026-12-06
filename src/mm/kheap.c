@@ -13,7 +13,7 @@ static block_header_t *heap_start = 0;
 static uint32_t heap_end = 0;
 
 void kheap_init(void) {
-    heap_start = (block_header_t*)&end;
+    heap_start = (block_header_t*)(void*)&end;
     heap_end = (uint32_t)heap_start + HEAP_SIZE;
 
     heap_start->size = HEAP_SIZE - sizeof(block_header_t);
@@ -47,10 +47,10 @@ static void merge_blocks(void) {
 }
 
 void *kmalloc(uint32_t size) {
-    if (!heap_start || size == 0) return 0;
+    if (!heap_start || size == 0)
+        return 0;
 
     block_header_t *curr = heap_start;
-
     while (curr) {
         if (curr->is_free && curr->size >= size) {
             split_block(curr, size);
@@ -64,7 +64,8 @@ void *kmalloc(uint32_t size) {
 }
 
 void kfree(void *ptr) {
-    if (!ptr) return;
+    if (!ptr)
+        return;
 
     block_header_t *block = (block_header_t*)((uint32_t)ptr - sizeof(block_header_t));
     block->is_free = 1;

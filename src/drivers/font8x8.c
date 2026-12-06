@@ -100,15 +100,19 @@ static const uint8_t font_data[128][8] = {
 };
 
 void gfx_draw_char(char c, int x, int y, uint32_t color) {
-    if (c < 0 || c >= 128) return;
-    for (int row = 0; row < 8; row++) {
-        uint8_t bits = font_data[(int)c][row];
-        for (int col = 0; col < 8; col++) {
-            if (bits & (1 << col)) {
-                vbe_put_pixel(x + col, y + row, color);
+    if ((unsigned char)c >= 128)
+        return;
+
+    if (!vbe_rect_visible(x, y, 8, 8))
+        return;
+        for (int row = 0; row < 8; row++) {
+            uint8_t bits = font_data[(unsigned char)c][row];
+            for (int col = 0; col < 8; col++) {
+                if (bits & (1 << col)) {
+                    vbe_put_pixel(x + col, y + row, color);
+                }
             }
         }
-    }
 }
 
 void gfx_draw_string(const char *str, int x, int y, uint32_t color) {
